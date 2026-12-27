@@ -1,4 +1,5 @@
 import fetchPonyfill from 'fetch-ponyfill'
+import portfinder from 'portfinder'
 import { FileType, Uri, workspace } from 'vscode'
 import { textEncoder } from './utils'
 import {
@@ -58,6 +59,21 @@ describe('Workspace Proxy Server', () => {
       expect(workspace.fs.readFile).toHaveBeenCalled()
     } finally {
       readFileMock.mockRestore()
+    }
+  })
+
+  it('rejects if the selected port is already in use', async () => {
+    server = await createWorkspaceProxyServer(wsFolder)
+    const getPortMock = jest
+      .spyOn(portfinder, 'getPortPromise')
+      .mockResolvedValueOnce(server.port)
+
+    try {
+      await expect(createWorkspaceProxyServer(wsFolder)).rejects.toMatchObject({
+        code: 'EADDRINUSE',
+      })
+    } finally {
+      getPortMock.mockRestore()
     }
   })
 
