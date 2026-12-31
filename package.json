@@ -272,7 +272,7 @@
         "markdown.marp.themes": {
           "type": "array",
           "default": [],
-          "markdownDescription": "A list of URLs or local paths to additional [theme CSS](https://marpit.marp.app/theme-css) for Marp core and Marpit framework. The rule for paths is following `#markdown.styles#`.",
+          "markdownDescription": "A list of URLs or relative local paths to additional [theme CSS](https://marpit.marp.app/theme-css) for Marp core and Marpit framework. Paths follow the same rules as `#markdown.styles#`.",
           "items": {
             "type": "string"
           }
