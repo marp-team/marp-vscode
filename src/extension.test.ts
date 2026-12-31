@@ -478,6 +478,25 @@ describe('#getExtendMarkdownIt', () => {
         }
       })
 
+      it.each(['/', '/c:/'])(
+        'loads theme CSS directly under the filesystem root %s',
+        async (root) => {
+          setConfiguration({ 'markdown.marp.themes': ['./test.css'] })
+          jest
+            .mocked(workspace.fs.readFile)
+            .mockResolvedValueOnce(new TextEncoder().encode(css))
+
+          try {
+            const loaded = await Promise.all(themes.loadStyles(Uri.file(root)))
+            expect(loaded.map((theme) => theme.path)).toEqual([
+              Uri.file(`${root}test.css`).fsPath,
+            ])
+          } finally {
+            themes.dispose()
+          }
+        },
+      )
+
       it('cannot traverse theme CSS path to parent directory as same as markdown.styles', async () => {
         const readFileMock = jest
           .spyOn(workspace.fs, 'readFile')
@@ -490,7 +509,12 @@ describe('#getExtendMarkdownIt', () => {
          *   └── workspace.css ← ❌ Out of workspace so expected not to load
          */
         try {
-          setConfiguration({ 'markdown.marp.themes': ['../workspace.css'] })
+          setConfiguration({
+            'markdown.marp.themes': [
+              '../workspace.css',
+              '../workspace2/test.css',
+            ],
+          })
 
           const markdown = md()
           const workspaceDir = path.resolve(baseDir, 'workspace') // /test/path/workspace

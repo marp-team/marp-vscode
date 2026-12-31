@@ -133,7 +133,7 @@ export class Themes {
         // Prevent directory traversal
         if (
           targetUri.path === rootUri.path ||
-          targetUri.path.startsWith(`${rootUri.path}/`)
+          targetUri.path.startsWith(rootUri.path.replace(/\/?$/, '/'))
         ) {
           normalizedPaths.add(targetUri)
         }
