@@ -2,7 +2,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import type { Config } from '@marp-team/marp-cli'
 import { MarpOptions } from '@marp-team/marp-core'
-import { Options } from 'markdown-it'
+import type { MarkdownItOptions } from 'markdown-it'
 import { nanoid } from 'nanoid'
 import { TextDocument, Uri, window, workspace } from 'vscode'
 import openExtensionSettings from './commands/open-extension-settings'
@@ -74,7 +74,7 @@ const pdfOutlines = () => {
 }
 
 export const marpCoreOptionForPreview = (
-  baseOption: Options & MarpOptions,
+  baseOption: MarkdownItOptions & MarpOptions,
 ): MarpOptions => {
   if (!cachedPreviewOption) {
     const htmlOption = html()
