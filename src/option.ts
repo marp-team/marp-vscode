@@ -198,11 +198,10 @@ export const marpCoreOptionForCLI = async (
   } satisfies Config as ConfigForCLI
 
   const workspaceFolder = workspace.getWorkspaceFolder(uri)
-  const parentFolder = uri.scheme === 'file' && path.dirname(uri.fsPath)
 
   const baseFolder = (() => {
     if (workspaceFolder) return workspaceFolder.uri
-    if (parentFolder) return Uri.parse(`file:${parentFolder}`, true)
+    if (uri.scheme === 'file') return Uri.joinPath(uri, '..')
 
     return undefined
   })()
