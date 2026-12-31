@@ -1,7 +1,6 @@
 import * as marpCliModule from '@marp-team/marp-cli'
 import open from 'open'
-import { commands, env, window, workspace } from 'vscode'
-import type { Uri } from 'vscode'
+import { commands, env, Uri, window, workspace } from 'vscode'
 import * as marpCli from '../marp-cli'
 import * as option from '../option'
 import { createWorkspaceProxyServer } from '../workspace-proxy-server'
@@ -288,9 +287,7 @@ describe('#doExport', () => {
     return instance
   }
 
-  const document: any = {
-    uri: { scheme: 'file', path: '/tmp/md.md', fsPath: '/tmp/md.md' },
-  }
+  const document: any = { uri: Uri.file('/tmp/md.md') }
 
   it('exports passed document via Marp CLI', async () => {
     const runMarpCLI = jest.spyOn(marpCli, 'default').mockImplementation()
