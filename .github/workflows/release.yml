@@ -8,12 +8,16 @@ on:
 jobs:
   github-release:
     runs-on: ubuntu-latest
+    outputs:
+      prerelease: ${{ steps.vsce-prerelease.outputs.prerelease }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Parse pre-release flag for vsce
         id: vsce-prerelease
-        run: echo "prerelease=$(cat package.json | jq '.vsce.preRelease')" >> $GITHUB_OUTPUT
+        run: echo "prerelease=$(jq '.vsce.preRelease == true' package.json)" >> "$GITHUB_OUTPUT"
 
       - uses: marp-team/actions@v1
         with:
@@ -26,6 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-node@v7
         with:
@@ -50,16 +56,35 @@ jobs:
           name: vsix
           path: ${{ steps.vsix.outputs.name }}
 
-  publish-to-open-vsx:
+  publish-to-marketplace:
     needs: upload-vsix
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Parse pre-release flag for vsce
-        id: vsce-prerelease
-        run: echo "prerelease=$(cat package.json | jq '.vsce.preRelease')" >> $GITHUB_OUTPUT
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: '.nvmrc'
 
+      - run: npm ci --ignore-scripts
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+          path: ~/vsix
+
+      - name: Publish to Visual Studio Marketplace
+        run: ./node_modules/.bin/vsce publish --oidc --packagePath ~/vsix/*.vsix
+
+  publish-to-open-vsx:
+    needs: [github-release, upload-vsix]
+    runs-on: ubuntu-latest
+    steps:
       - uses: actions/download-artifact@v8
         with:
           name: vsix
@@ -75,7 +100,6 @@ jobs:
           pat: ${{ secrets.OPEN_VSX_PAT }}
           extensionFile: ${{ steps.vsix.outputs.path }}
           packagePath: ''
-          preRelease: ${{ steps.vsce-prerelease.outputs.prerelease == 'true' }}
-        # Workaround: Uploading to Open VSX takes a long minutes, and does not respond even if uploaded successfully :(
+          preRelease: ${{ needs.github-release.outputs.prerelease == 'true' }}
         timeout-minutes: 30
         continue-on-error: true

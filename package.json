@@ -396,7 +396,6 @@
     "test:unit": "jest",
     "test:unit:coverage": "jest --coverage",
     "version": "curl https://raw.githubusercontent.com/marp-team/actions/v1/lib/scripts/version.js | node && git add -A CHANGELOG.md",
-    "vsce:publish": "vsce publish",
     "vscode:prepublish": "run-s preversion build",
     "watch": "webpack --watch",
     "watch:node": "webpack --watch --env target=node,preview",
