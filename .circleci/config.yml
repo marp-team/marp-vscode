@@ -95,31 +95,24 @@ jobs:
     steps:
       - lint
 
-  unit-electron35:
+  unit-node22:
     executor:
       name: node
-      version: '22.15.1'
+      version: '22.15.1' # Minimum Node.js 22 for supported VS Code releases (VS Code 1.101.0, Electron 35.5.1)
     steps:
       - test
 
-  unit-electron39:
+  unit-node24:
     executor:
       name: node
-      version: '22.20.0'
+      version: '24.15.0' # Minimum Node.js 24 for supported VS Code releases (VS Code 1.123.0, Electron 42.3.0)
     steps:
       - test
 
-  unit-electron42-0:
+  unit-vscode-latest:
     executor:
       name: node
-      version: '24.15.0'
-    steps:
-      - test
-
-  unit-electron42-6:
-    executor:
-      name: node
-      version: '24.18.0'
+      version: '24.22.3' # Node.js bundled with the latest stable VS Code (1.151.1, Electron 43.8.13)
     steps:
       - test
 
@@ -130,19 +123,15 @@ workflows:
       - lint:
           requires:
             - audit
-      - unit-electron35:
+      - unit-node22:
           requires:
             - audit
             - lint
-      - unit-electron39:
+      - unit-node24:
           requires:
             - audit
             - lint
-      - unit-electron42-0:
-          requires:
-            - audit
-            - lint
-      - unit-electron42-6:
+      - unit-vscode-latest:
           requires:
             - audit
             - lint
