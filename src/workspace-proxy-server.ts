@@ -1,4 +1,4 @@
-import type { Server } from 'node:http'
+import { once } from 'node:events'
 import path from 'node:path'
 import express from 'express'
 import { getPortPromise } from 'portfinder'
@@ -55,9 +55,8 @@ export const createWorkspaceProxyServer = async (
     res.status(404).send('Not found')
   })
 
-  const server = await new Promise<Server>((res) => {
-    const _server = app.listen(port, '127.0.0.1', () => res(_server))
-  })
+  const server = app.listen(port, '127.0.0.1')
+  await once(server, 'listening')
 
   return { port, dispose: () => server.close() }
 }
