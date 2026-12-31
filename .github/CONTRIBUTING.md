@@ -53,6 +53,6 @@ npm run package
 
 ### Publish to Visual Studio Marketplace (_For maintainer_)
 
-A way to release is different from other projects of Marp Team targeted to npm.
+On the latest `main`, [bump the version](https://github.com/marp-team/.github/blob/master/CONTRIBUTING.md#bump-version) with `npm version patch` (or `minor` / `major`), then run `git push --tags`.
 
-Just run `npm run vsce:publish [major|minor|patch]` at the latest `main` branch. It can [bump version](https://github.com/marp-team/.github/blob/master/CONTRIBUTING.md#bump-version) and release to Marketplace at once. Don't forget `git push && git push --tags`!
+Pushing the `v*` tag triggers the [Release workflow](workflows/release.yml). It attaches the VSIX to the GitHub release and publishes the same file to Visual Studio Marketplace and to Open VSX using the existing token.
