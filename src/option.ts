@@ -202,7 +202,7 @@ export const marpCoreOptionForCLI = async (
 
   const baseFolder = (() => {
     if (workspaceFolder) return workspaceFolder.uri
-    if (parentFolder) return Uri.parse(`file:${parentFolder}`, true)
+    if (parentFolder) return Uri.file(parentFolder)
 
     return undefined
   })()

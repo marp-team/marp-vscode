@@ -1,6 +1,8 @@
+import path from 'node:path'
 import * as nodeFetch from 'node-fetch'
 import { Uri, window, workspace } from 'vscode'
 import * as option from './option'
+import themes from './themes'
 import { textEncoder } from './utils'
 
 jest.mock('node-fetch')
@@ -165,6 +167,25 @@ describe('Option', () => {
         expect.anything(),
       )
     })
+
+    it.each(['Slides #1', 'Slides%20notes'])(
+      'resolves relative themes in the literal folder "%s" without a workspace',
+      async (folder) => {
+        const uri = Uri.file(path.resolve(folder, 'deck.md'))
+        const theme = Uri.file(path.resolve(folder, 'theme.css'))
+        setConfiguration({ 'markdown.marp.themes': ['./theme.css'] })
+        jest
+          .mocked(workspace.fs.readFile)
+          .mockResolvedValueOnce(textEncoder.encode('/* @theme test */'))
+
+        try {
+          const { themeSet } = await subject({ uri })
+          expect(themeSet).toEqual([theme.fsPath])
+        } finally {
+          themes.dispose()
+        }
+      },
+    )
 
     describe('when targeted document belongs to workspace', () => {
       const css = '/* @theme test */'
