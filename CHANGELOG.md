@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## v3.6.2 - 2026-12-31
+
 ### Changed
 
 - Upgrade Marp Core to [v4.4.1](https://github.com/marp-team/marp-core/releases/tag/v4.4.1) ([#585](https://github.com/marp-team/marp-vscode/pull/585))
